@@ -79,10 +79,11 @@ def remove_ticket(ticket_id:int):
 
 @app.get("/tickets/{ticket_id}/history")
 def get_ticket_status_history(ticket_id:int):
+    ticket = read_tickets(ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404,detail="ticket not found")
     try:
         ticket_history = read_status_ticket_history(ticket_id)
-        if ticket_history == []:
-            raise HTTPException(status_code=404,detail="ticket not found")
         return ticket_history
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500,detail=str(e))
