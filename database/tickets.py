@@ -26,4 +26,6 @@ def get_by_status_or_priority(search_by,values):
     query = f"SELECT * FROM call_tickets WHERE {set_fields[0]} and {set_fields[1]}"
     return db_action(query,values,fetch="all")
 
-
+def read_status_ticket_history(ticket_id):
+    query = "SELECT * FROM status_history WHERE ticket_id = %s ORDER BY id DESC"
+    return db_action(query,(ticket_id,),fetch="all")

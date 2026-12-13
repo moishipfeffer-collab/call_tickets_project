@@ -1,5 +1,5 @@
 from fastapi import FastAPI,HTTPException,Request
-from database.tickets import create_ticket,read_tickets,update_ticket,delete_ticket,get_by_status_or_priority
+from database.tickets import create_ticket,read_tickets,update_ticket,delete_ticket,get_by_status_or_priority,read_status_ticket_history
 from database.init_db import create_table,create_history
 from schemas.tickets import TicketCreate
 import mysql.connector
@@ -76,3 +76,12 @@ def remove_ticket(ticket_id:int):
         raise HTTPException(status_code=500,detail=str(e))
     return {"message":f"{deleted_tickets} ticket deleted"}
 
+@app.get("/tickets/{ticket_id}/history")
+def get_ticket_status_history(ticket_id:int):
+    try:
+        ticket_history = read_status_ticket_history(ticket_id)
+        if ticket_history is None:
+            raise HTTPException(status_code=404,detail="ticket not found")
+        return ticket_history
+    except mysql.connector.Error as e:
+        raise HTTPException(status_code=500,detail=str(e))
