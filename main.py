@@ -6,6 +6,12 @@ import mysql.connector
 
 app = FastAPI()
 
+@app.middleware("http")
+async def request_info(request:Request,call_next):
+    response = await call_next(request)
+    print(f"{request.method} {request.url.path} -> {response.status_code}")
+    return response
+
 @app.post("/tickets",status_code=201)
 def add_ticket(ticket:TicketCreate):
     try:
