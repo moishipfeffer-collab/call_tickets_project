@@ -12,3 +12,13 @@ def create_table():
 );""")
 
 create_table()
+
+def create_history():
+    return db_action("""
+    CREATE TABLE IF NOT EXISTS status_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ticket_id INT NOT NULL,
+    old_status VARCHAR(20),
+    new_status VARCHAR(20));
+    """)
+create_history()

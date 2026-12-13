@@ -12,9 +12,9 @@ def read_tickets(ticket_id = None):
         return db_action("SELECT * FROM call_tickets ORDER BY id",fetch="all")
     return db_action("SELECT * FROM call_tickets WHERE id = %s",(ticket_id,),fetch="one")
 
-def update_ticket(ticket_id,status):
+def update_ticket(ticket_id,status,old_status):
     query = "UPDATE call_tickets SET status = %s WHERE id = %s"
-    return db_action(query,(status.upper(),ticket_id))
+    return db_action(query,(status.upper(),ticket_id),old_status=old_status)
 
 def delete_ticket(ticket_id):
     return db_action("DELETE FROM call_tickets WHERE id = %s",(ticket_id,))

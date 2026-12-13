@@ -13,5 +13,3 @@ class TicketCreate(BaseModel):
     def upper(cls, value:str):
         return value.upper()
 
-class Status(BaseModel):
-    status:Literal["OPEN","CLOSED","IN_PROGRESS"]

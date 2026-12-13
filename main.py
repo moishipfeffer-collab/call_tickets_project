@@ -1,6 +1,6 @@
 from fastapi import FastAPI,HTTPException,Request
 from database.tickets import create_ticket,read_tickets,update_ticket,delete_ticket,get_by_status_or_priority
-from database.init_db import create_table
+from database.init_db import create_table,create_history
 from schemas.tickets import TicketCreate
 import mysql.connector
 
@@ -32,13 +32,6 @@ def get_tickets(priority:str = None,status:str = None, priority_value = None,sta
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500,detail=str(e))
 
-
-    except mysql.connector.Error as e:
-        raise HTTPException(status_code=500,detail=str(e))
-    if not tickets:
-        raise HTTPException(status_code=404,detail="no tickets!")
-    return tickets
-
 @app.get("/tickets/{ticket_id}")
 def get_tickets(ticket_id:int):
     try:
@@ -64,7 +57,7 @@ def edit_ticket(ticket_id:int,status):
                 valid = True
         if valid is False:
             raise HTTPException(status_code=422,detail="not valid status changing")
-        updated = update_ticket(ticket_id,status)
+        updated = update_ticket(ticket_id,status,ticket["status"])
         return {"message":f"{updated} ticket updated successfully"}
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500,detail=str(e))

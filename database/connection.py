@@ -10,7 +10,16 @@ def get_connection():
         use_pure = True
     )
 
-def db_action(query,params = None,fetch = None):
+def add_to_status_history(cursor,values:tuple):
+    try:
+        cursor.execute("""INSERT INTO status_history 
+        (ticket_id,old_status,new_status)
+        VALUES (%s,%s,%s)""",values)
+    except mysql.connector.Error:
+        raise
+        
+
+def db_action(query:str,params = None,fetch = None,old_status = None):
     connection = get_connection()
     cursor = None
     try:
@@ -18,6 +27,8 @@ def db_action(query,params = None,fetch = None):
             cursor = connection.cursor(dictionary=True)
         else:
             cursor = connection.cursor()
+        if query.upper().strip().startswith("UPDATE"):
+            add_to_status_history(cursor,(params[1],old_status,params[0]))
         cursor.execute(query,params or ())
         if fetch == "all":
             return cursor.fetchall()
