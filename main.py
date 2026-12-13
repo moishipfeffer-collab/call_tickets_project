@@ -1,7 +1,7 @@
 from fastapi import FastAPI,HTTPException,Request
-from database.tickets import create_ticket,read_tickets,update_ticket,delete_ticket
+from database.tickets import create_ticket,read_tickets,update_ticket,delete_ticket,get_by_status_or_priority
 from database.init_db import create_table
-from schemas.tickets import TicketCreate,TicketUpdate
+from schemas.tickets import TicketCreate
 import mysql.connector
 
 app = FastAPI()
@@ -15,9 +15,24 @@ def add_ticket(ticket:TicketCreate):
         raise HTTPException(status_code=500,detail=str(e))
     
 @app.get("/tickets")
-def get_all_tickets():
+def get_tickets(priority:str = None,status:str = None, priority_value = None,status_value = None):
+    if priority != "priority" and priority is not None or status != "status" and status is not None:
+        raise HTTPException(status_code=422,detail="can search just by priority or status")
     try:
-        tickets = read_tickets()
+        if priority is None and status is None:
+            tickets = read_tickets()
+            if not tickets:
+                raise HTTPException(status_code=404,detail="no tickets!")
+        else:
+            if priority is None or status is None:
+                tickets = get_by_status_or_priority(priority or status,(priority_value,) or (status_value,))
+            else:
+                tickets = get_by_status_or_priority(["priority","status"],(priority_value,status_value))
+        return tickets
+    except mysql.connector.Error as e:
+        raise HTTPException(status_code=500,detail=str(e))
+
+
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500,detail=str(e))
     if not tickets:
@@ -34,30 +49,37 @@ def get_tickets(ticket_id:int):
         raise HTTPException(status_code=404,detail="ticket not found")
     return ticket
 
-
-@app.patch("/tickets/{ticket_id}")
-def edit_ticket(ticket_id:int,ticket_data:TicketUpdate):
-    fields = ticket_data.model_dump(exclude_unset=True)
-    if not fields:
-        raise HTTPException(status_code=400,detail="no fields to update!")
-    if any(field is None for field in fields.values()):
-        raise HTTPException(status_code=422,detail="cannot tnter a field with null")
+@app.patch("/tickets/{ticket_id}/status")
+def edit_ticket(ticket_id:int,status):
+    statuses = ["OPEN","IN_PROGRESS","CLOSED"]
+    ticket = read_tickets(ticket_id)
+    if not ticket:
+        raise HTTPException(status_code=404,detail="ticket not found")
     try:
-        existing_ticket = read_tickets(ticket_id)
-        if existing_ticket is None:
-            raise HTTPException(status_code=404,detail="ticket not found")
-        update_ticket(ticket_id,fields)
-        return read_tickets(ticket_id)
+        valid = False
+        for i in range(len(statuses) - 1):
+            if statuses[i] == ticket["status"] and status.upper() == statuses[i+1]:
+                valid = True
+            if ticket["status"] == "OPEN" and status.upper() == "CLOSED":
+                valid = True
+        if valid is False:
+            raise HTTPException(status_code=422,detail="not valid status changing")
+        updated = update_ticket(ticket_id,status)
+        return {"message":f"{updated} ticket updated successfully"}
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500,detail=str(e))
 
 
-@app.delete("/tickets/{ticket_id}")
+@app.delete("/tickets/{ticket_id}",status_code=204)
 def remove_ticket(ticket_id:int):
+    ticket = read_tickets(ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404,detail="ticket not found")
+    if ticket["status"] == "CLOSED":
+        raise HTTPException(status_code=409,detail="can not remove when status is closed")
     try:
         deleted_tickets = delete_ticket(ticket_id)
-        if deleted_tickets == 0:
-            raise HTTPException(status_code=404,detail="ticket not found")
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500,detail=str(e))
     return {"message":f"{deleted_tickets} ticket deleted"}
+

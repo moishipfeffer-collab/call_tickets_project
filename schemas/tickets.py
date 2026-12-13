@@ -13,15 +13,5 @@ class TicketCreate(BaseModel):
     def upper(cls, value:str):
         return value.upper()
 
-class TicketUpdate(BaseModel):
-    customer_name:str = Field(default = None,min_length=2)
-    title:str = Field(default = None,min_length=10,max_length=50)
-    description:str = Field(default = None,min_length=15,max_length=255)
-    priority:Literal["HIGH","LOW","MEDIUM"] = Field(default=None)
-    status:Literal["OPEN","CLOSED","IN_PROGRES"] = Field(default=None)
-
-
-    @field_validator("priority","status", mode='before')
-    @classmethod
-    def upper(cls, value:str):
-        return value.upper()
+class Status(BaseModel):
+    status:Literal["OPEN","CLOSED","IN_PROGRESS"]
