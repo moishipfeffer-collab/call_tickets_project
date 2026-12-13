@@ -72,15 +72,16 @@ def remove_ticket(ticket_id:int):
         raise HTTPException(status_code=409,detail="can not remove when status is closed")
     try:
         deleted_tickets = delete_ticket(ticket_id)
+        return {"message":f"{deleted_tickets} ticket deleted"}
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500,detail=str(e))
-    return {"message":f"{deleted_tickets} ticket deleted"}
+        
 
 @app.get("/tickets/{ticket_id}/history")
 def get_ticket_status_history(ticket_id:int):
     try:
         ticket_history = read_status_ticket_history(ticket_id)
-        if ticket_history is None:
+        if ticket_history == []:
             raise HTTPException(status_code=404,detail="ticket not found")
         return ticket_history
     except mysql.connector.Error as e:

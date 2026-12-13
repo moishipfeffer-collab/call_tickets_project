@@ -20,10 +20,10 @@ def delete_ticket(ticket_id):
     return db_action("DELETE FROM call_tickets WHERE id = %s",(ticket_id,))
 
 def get_by_status_or_priority(search_by,values):
-    set_fields = f"{search_by} = %s"
+    query = f"SELECT * FROM call_tickets WHERE {search_by} = %s"
     if type(search_by) == list:
         set_fields = [f"{field} = %s" for field in search_by]
-    query = f"SELECT * FROM call_tickets WHERE {set_fields[0]} and {set_fields[1]}"
+        query = f"SELECT * FROM call_tickets WHERE {set_fields[0]} and {set_fields[1]}"
     return db_action(query,values,fetch="all")
 
 def read_status_ticket_history(ticket_id):
