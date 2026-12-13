@@ -56,7 +56,7 @@ def edit_ticket(ticket_id:int,status):
             if ticket["status"] == "OPEN" and status.upper() == "CLOSED":
                 valid = True
         if valid is False:
-            raise HTTPException(status_code=422,detail="not valid status changing")
+            raise HTTPException(status_code=409,detail="not valid status changing")
         updated = update_ticket(ticket_id,status,ticket["status"])
         return {"message":f"{updated} ticket updated successfully"}
     except mysql.connector.Error as e:
