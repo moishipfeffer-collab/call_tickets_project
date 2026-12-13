@@ -31,7 +31,7 @@ def get_tickets(priority:str = None,status:str = None, priority_value = None,sta
                 raise HTTPException(status_code=404,detail="no tickets!")
         else:
             if priority is None or status is None:
-                tickets = get_by_status_or_priority(priority or status,(priority_value,) or (status_value,))
+                tickets = get_by_status_or_priority(priority or status,priority_valu or status_value)
             else:
                 tickets = get_by_status_or_priority(["priority","status"],(priority_value,status_value))
         return tickets
@@ -78,7 +78,6 @@ def remove_ticket(ticket_id:int):
         raise HTTPException(status_code=409,detail="can not remove when status is closed")
     try:
         deleted_tickets = delete_ticket(ticket_id)
-        return {"message":f"{deleted_tickets} ticket deleted"}
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500,detail=str(e))
         
